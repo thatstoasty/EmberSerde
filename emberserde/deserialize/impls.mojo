@@ -7,7 +7,7 @@ from std.hash import HasherBuilder
 from std.memory import (
     OwnedPointer,
     ArcPointer,
-    unsafe_forget_deinit,
+    forget_deinit,
     unsafe_uninit_move_n,
 )
 from std.os import abort
@@ -277,7 +277,7 @@ def _deserialize_items[
         # run destructors over uninitialized slots.
         for i in range(count):
             staged.unsafe_ptr().unsafe_offset(i).unsafe_deinit_pointee()
-        unsafe_forget_deinit(staged^)
+        forget_deinit(staged^)
         raise e^
     if count > 0:
         result = List[ET](unsafe_uninit_length=count)
@@ -287,7 +287,7 @@ def _deserialize_items[
             dst.unsafe_offset(i).unsafe_write(
                 src.unsafe_offset(i).unsafe_take_pointee()
             )
-    unsafe_forget_deinit(staged^)
+    forget_deinit(staged^)
     return result^
 
 
@@ -452,7 +452,7 @@ __extension Array(Deserializable):
         except e:
             for i in range(count):
                 result.unsafe_ptr().unsafe_offset(i).unsafe_deinit_pointee()
-            unsafe_forget_deinit(result^)
+            forget_deinit(result^)
             _prepend_index(e, count)
             raise e^
         return rebind_var[Self](result^)
